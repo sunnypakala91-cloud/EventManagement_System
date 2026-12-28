@@ -1,0 +1,207 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Admin",
+      "email": "admin@gmail.com",
+      "password": "admin123",
+      "role": "admin",
+      "created_at": "2026-09-11T08:58:05.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Sunny",
+      "email": "sunny@gmail.com",
+      "password": "$2b$10$KIiWWlEvNomw72vSAKP0geWhtNt3FAhO/g4mYE8NI59ete0iNziDa",
+      "role": "user",
+      "created_at": "2026-09-11T11:18:28.000Z"
+    },
+    {
+      "id": 3,
+      "name": "sudheer",
+      "email": "sudheer2@gmail.com",
+      "password": "$2b$10$N3gkvkLV.6apUOP/mPmcB.ekX4DQRUJn7zewolyq93MFX2l4ymMe.",
+      "role": "user",
+      "created_at": "2026-09-11T12:09:50.000Z"
+    }
+  ],
+  "destinations": [
+    {
+      "id": 1,
+      "name": "Tirupati",
+      "state": "Andhra Pradesh",
+      "country": "India",
+      "description": "A famous spiritual destination known for Sri Venkateswara Temple.",
+      "image_url": "https://images.unsplash.com/photo-1609766418204-94aae0ecfdfc?auto=format&fit=crop&w=1200&q=85",
+      "created_at": "2026-09-11T08:58:05.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Goa",
+      "state": "Goa",
+      "country": "India",
+      "description": "A beautiful tourist destination famous for beaches and nightlife.",
+      "image_url": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2",
+      "created_at": "2026-09-11T08:58:05.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Ooty",
+      "state": "Tamil Nadu",
+      "country": "India",
+      "description": "A hill station famous for green valleys, tea gardens, and pleasant weather.",
+      "image_url": "https://images.unsplash.com/photo-1500534623283-312aade485b7",
+      "created_at": "2026-09-11T08:58:05.000Z"
+    }
+  ],
+  "places": [
+    {
+      "id": 1,
+      "destination_id": 1,
+      "name": "Sri Venkateswara Temple",
+      "description": "One of the most visited temples in India.",
+      "entry_fee": "0.00",
+      "opening_time": "05:00:00",
+      "closing_time": "21:00:00",
+      "image_url": null
+    },
+    {
+      "id": 2,
+      "destination_id": 2,
+      "name": "Baga Beach",
+      "description": "A popular beach destination in Goa.",
+      "entry_fee": "0.00",
+      "opening_time": "06:00:00",
+      "closing_time": "22:00:00",
+      "image_url": null
+    },
+    {
+      "id": 3,
+      "destination_id": 3,
+      "name": "Ooty Botanical Garden",
+      "description": "A beautiful garden with rare plants and flowers.",
+      "entry_fee": "50.00",
+      "opening_time": "08:00:00",
+      "closing_time": "18:00:00",
+      "image_url": null
+    }
+  ],
+  "hotels": [
+    {
+      "id": 1,
+      "name": "Tirupati Grand Hotel",
+      "location": "Tirupati",
+      "price_per_night": "2500.00",
+      "rating": "4.5",
+      "description": "Comfortable rooms near major tourist attractions.",
+      "image_url": null,
+      "available_rooms": 20
+    },
+    {
+      "id": 2,
+      "name": "Goa Beach Resort",
+      "location": "Goa",
+      "price_per_night": "4500.00",
+      "rating": "4.7",
+      "description": "Beachside resort with modern facilities.",
+      "image_url": null,
+      "available_rooms": 15
+    },
+    {
+      "id": 3,
+      "name": "Ooty Hill View Hotel",
+      "location": "Ooty",
+      "price_per_night": "3000.00",
+      "rating": "4.3",
+      "description": "Peaceful hotel surrounded by hills and greenery.",
+      "image_url": null,
+      "available_rooms": 10
+    }
+  ],
+  "packages": [
+    {
+      "id": 1,
+      "name": "Tirupati Spiritual Tour",
+      "destination": "Tirupati",
+      "duration": "2 Days / 1 Night",
+      "price": "5000.00",
+      "description": "Temple visit and local sightseeing package.",
+      "image_url": null,
+      "created_at": "2026-09-11T08:58:06.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Goa Beach Holiday",
+      "destination": "Goa",
+      "duration": "4 Days / 3 Nights",
+      "price": "12000.00",
+      "description": "Enjoy beaches, sightseeing, and adventure activities.",
+      "image_url": null,
+      "created_at": "2026-09-11T08:58:06.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Ooty Nature Trip",
+      "destination": "Ooty",
+      "duration": "3 Days / 2 Nights",
+      "price": "8500.00",
+      "description": "Explore botanical gardens, tea estates, and scenic hills.",
+      "image_url": null,
+      "created_at": "2026-09-11T08:58:06.000Z"
+    }
+  ],
+  "bookings": [
+    {
+      "id": 1,
+      "user_id": 3,
+      "package_id": 3,
+      "hotel_id": null,
+      "booking_date": "2026-09-10T18:30:00.000Z",
+      "travel_date": "2026-09-24T18:30:00.000Z",
+      "number_of_people": 1,
+      "total_amount": "8500.00",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "user_id": 3,
+      "package_id": 3,
+      "hotel_id": null,
+      "booking_date": "2026-09-11T18:30:00.000Z",
+      "travel_date": "2026-09-18T18:30:00.000Z",
+      "number_of_people": 1,
+      "total_amount": "8500.00",
+      "status": "pending"
+    }
+  ],
+  "chatbot_faq": [
+    {
+      "id": 1,
+      "question": "What is the best time to visit Goa?",
+      "answer": "The best time to visit Goa is from November to February because the weather is pleasant.",
+      "keywords": "goa,best time,visit",
+      "created_at": "2026-09-11T08:58:09.000Z"
+    },
+    {
+      "id": 2,
+      "question": "What are the popular places in Tirupati?",
+      "answer": "Popular places include Sri Venkateswara Temple, Kapila Theertham, and Sri Govindaraja Swamy Temple.",
+      "keywords": "tirupati,places,tourist",
+      "created_at": "2026-09-11T08:58:09.000Z"
+    },
+    {
+      "id": 3,
+      "question": "How can I book a tour package?",
+      "answer": "Login to your account, select a tour package, choose your travel date, and confirm the booking.",
+      "keywords": "booking,package,reservation",
+      "created_at": "2026-09-11T08:58:09.000Z"
+    },
+    {
+      "id": 4,
+      "question": "What services are available?",
+      "answer": "We provide destination information, tour packages, hotels, bookings, and an AI travel chatbot.",
+      "keywords": "services,features",
+      "created_at": "2026-09-11T08:58:09.000Z"
+    }
+  ]
+}

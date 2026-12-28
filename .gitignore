@@ -1,0 +1,18 @@
+
+# Environment variables
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Logs
+*.log
+*.pid
+
+# System files
+.DS_Store
+Thumbs.db

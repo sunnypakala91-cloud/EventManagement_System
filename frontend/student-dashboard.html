@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - PBR VITS Event Management</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+
+    <!-- Global API & Route Guard -->
+    <script src="js/api.js"></script>
+    <script src="js/auth-guard.js"></script>
+
+    <!-- Header Navigation -->
+    <div id="pbr-nav-placeholder"></div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-badge mb-1">STUDENT PORTAL</div>
+                <h6 class="text-white mb-0 fw-bold">PBR VITS</h6>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="student-dashboard.html" class="active"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li><a href="events.html"><i class="bi bi-compass"></i> All Events</a></li>
+                <li><a href="my-events.html"><i class="bi bi-calendar-check"></i> My Events</a></li>
+                <li><a href="my-certificates.html"><i class="bi bi-patch-check"></i> My Certificates</a></li>
+                <li><a href="submit-feedback.html"><i class="bi bi-star"></i> Submit Feedback</a></li>
+                <li><a href="announcements.html"><i class="bi bi-megaphone"></i> Announcements</a></li>
+                <li><a href="student-profile.html"><i class="bi bi-person-gear"></i> My Profile</a></li>
+                <li class="mt-4"><a href="javascript:void(0)" onclick="logoutUser()" class="text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h3 class="fw-bold text-navy mb-1" id="student-greeting">Welcome, Student!</h3>
+                    <p class="text-muted small mb-0" id="student-meta">Department • Year</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="events.html" class="btn btn-pbr-accent">
+                        <i class="bi bi-plus-circle me-1"></i> Register for Events
+                    </a>
+                </div>
+            </div>
+
+            <!-- KPI Metric Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-calendar-check-fill"></i>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="kpi-registered">0</div>
+                            <div class="stat-label">Registered Events</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="kpi-upcoming">0</div>
+                            <div class="stat-label">Upcoming Scheduled</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-12">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-megaphone-fill"></i>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="kpi-announcements">0</div>
+                            <div class="stat-label">College Announcements</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Upcoming Registered Events Table -->
+                <div class="col-lg-8">
+                    <div class="card border shadow-sm rounded-4 overflow-hidden mb-4">
+                        <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0 text-navy">My Upcoming Events</h5>
+                            <a href="my-events.html" class="small fw-bold text-primary text-decoration-none">View All</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Event Name</th>
+                                        <th>Date & Venue</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="upcoming-events-tbody">
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">
+                                            <div class="spinner-border spinner-border-sm text-primary me-1"></div> Loading registered events...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent College Notices Feed -->
+                <div class="col-lg-4">
+                    <div class="card border shadow-sm rounded-4 overflow-hidden">
+                        <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0 text-navy">Campus Notices</h5>
+                            <a href="announcements.html" class="small fw-bold text-primary text-decoration-none">More</a>
+                        </div>
+                        <div class="card-body p-3" id="student-notices-container">
+                            <div class="text-center py-4 text-muted">
+                                <div class="spinner-border spinner-border-sm text-primary me-1"></div> Loading notices...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Global Footer -->
+    <div id="pbr-footer-placeholder"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/chatbot.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = API.getUser();
+            if (user) {
+                document.getElementById("student-greeting").innerText = `Welcome back, ${user.name}!`;
+                document.getElementById("student-meta").innerText = `${user.department} • ${user.year} • ${user.email}`;
+            }
+
+            loadStudentDashboardData();
+        });
+
+        async function loadStudentDashboardData() {
+            try {
+                // Fetch registered events
+                const regData = await API.get("/registrations/my");
+                const registrations = regData.registrations || [];
+
+                // Filter confirmed & upcoming
+                const todayStr = new Date().toISOString().split("T")[0];
+                const activeRegs = registrations.filter(r => r.registration_status !== "Cancelled");
+                const upcomingRegs = activeRegs.filter(r => r.event_date >= todayStr);
+
+                document.getElementById("kpi-registered").innerText = activeRegs.length;
+                document.getElementById("kpi-upcoming").innerText = upcomingRegs.length;
+
+                const tbody = document.getElementById("upcoming-events-tbody");
+                if (upcomingRegs.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">
+                                <i class="bi bi-calendar-x fs-4 d-block mb-1 text-secondary"></i>
+                                You have not registered for any upcoming events.
+                                <div class="mt-2"><a href="events.html" class="btn btn-sm btn-pbr-accent">Browse Events</a></div>
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = upcomingRegs.slice(0, 5).map(r => `
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-dark">${escapeHtml(r.event_name)}</div>
+                                <span class="badge bg-primary bg-opacity-10 text-primary small">${r.category}</span>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold"><i class="bi bi-calendar3 me-1 text-muted"></i>${API.formatDate(r.event_date)}</div>
+                                <div class="text-muted smaller"><i class="bi bi-geo-alt me-1 text-muted"></i>${escapeHtml(r.venue)}</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-success-subtle text-success border border-success">${r.registration_status}</span>
+                            </td>
+                            <td class="text-end">
+                                <a href="event-details.html?id=${r.event_id}" class="btn btn-sm btn-outline-primary">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    `).join("");
+                }
+
+                // Fetch announcements
+                const annRes = await API.get("/announcements");
+                const notices = annRes.announcements || [];
+                document.getElementById("kpi-announcements").innerText = notices.length;
+
+                const noticeContainer = document.getElementById("student-notices-container");
+                if (notices.length === 0) {
+                    noticeContainer.innerHTML = `<p class="text-muted small text-center my-3">No announcements right now.</p>`;
+                } else {
+                    noticeContainer.innerHTML = notices.slice(0, 4).map(n => `
+                        <div class="p-2 border-bottom">
+                            <div class="small text-muted mb-1"><i class="bi bi-clock me-1 text-gold"></i>${n.formatted_date}</div>
+                            <h6 class="fw-bold mb-1 small text-navy">${escapeHtml(n.title)}</h6>
+                            <p class="text-muted smaller mb-0 text-truncate">${escapeHtml(n.description)}</p>
+                        </div>
+                    `).join("");
+                }
+
+            } catch (err) {
+                console.error("Dashboard error:", err);
+                API.showToast("Failed to load dashboard data: " + err.message, "error");
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>

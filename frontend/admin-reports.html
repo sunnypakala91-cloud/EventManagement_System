@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - PBR VITS Admin Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        @media print {
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .dashboard-layout {
+                display: block !important;
+            }
+            .sidebar, .pbr-navbar, .top-notice-bar, .pbr-footer, .d-print-none, .btn {
+                display: none !important;
+            }
+            .main-content {
+                padding: 0 !important;
+            }
+            .card {
+                border: 1px solid #ddd !important;
+                box-shadow: none !important;
+                margin-bottom: 20px !important;
+            }
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 25px;
+                padding-bottom: 15px;
+                border-bottom: 2px solid #000;
+            }
+        }
+        .print-header {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Global API & Route Guard -->
+    <script src="js/api.js"></script>
+    <script src="js/auth-guard.js"></script>
+
+    <!-- Header Navigation -->
+    <div id="pbr-nav-placeholder" class="d-print-none"></div>
+
+    <div class="dashboard-layout">
+        <!-- Admin Sidebar Navigation -->
+        <aside class="sidebar d-print-none">
+            <div class="sidebar-header">
+                <div class="brand-badge mb-1">ADMINISTRATOR</div>
+                <h6 class="text-white mb-0 fw-bold">PBR VITS Management</h6>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="admin-dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li><a href="admin-events.html"><i class="bi bi-calendar-event"></i> Manage Events</a></li>
+                <li><a href="admin-registrations.html"><i class="bi bi-person-check"></i> Registrations</a></li>
+                <li><a href="admin-certificates.html"><i class="bi bi-patch-check"></i> Digital Certificates</a></li>
+                <li><a href="admin-students.html"><i class="bi bi-people"></i> Students Directory</a></li>
+                <li><a href="admin-announcements.html"><i class="bi bi-megaphone"></i> Announcements</a></li>
+                <li><a href="admin-feedback.html"><i class="bi bi-star"></i> Feedback Reviews</a></li>
+                <li><a href="admin-reports.html" class="active"><i class="bi bi-bar-chart"></i> Reports & Analytics</a></li>
+                <li class="mt-4"><a href="javascript:void(0)" onclick="logoutUser()" class="text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Official College Print Header -->
+            <div class="print-header">
+                <h3 class="fw-bold mb-1">PBR VISVODAYA INSTITUTE OF TECHNOLOGY & SCIENCE</h3>
+                <h5 class="fw-semibold mb-1">College Event Management System — Institutional Report</h5>
+                <p class="small text-muted mb-0">Generated on: <span id="print-date"></span></p>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2 d-print-none">
+                <div>
+                    <h3 class="fw-bold text-navy mb-1">Institutional Event Analytics & Reports</h3>
+                    <p class="text-muted small mb-0">Comprehensive event attendance metrics, branch participation, and capacity analysis.</p>
+                </div>
+                <button class="btn btn-pbr-primary" onclick="window.print()">
+                    <i class="bi bi-printer-fill me-1"></i> Print / Save as PDF
+                </button>
+            </div>
+
+            <!-- Event Performance Table -->
+            <div class="card border shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
+                <div class="card-header bg-white py-3 px-4">
+                    <h5 class="fw-bold mb-0 text-navy">1. Event-Wise Registrations & Seat Utilization</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Event Name</th>
+                                <th>Category</th>
+                                <th>Event Date</th>
+                                <th>Quota / Capacity</th>
+                                <th>Registered</th>
+                                <th>Fill Rate</th>
+                                <th>Avg Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-events-tbody">
+                            <tr><td colspan="7" class="text-center py-4 text-muted">Loading event metrics...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Two Columns for Category Breakdown and Department Participation -->
+            <div class="row g-4 mb-4">
+                <!-- Category Breakdown -->
+                <div class="col-lg-6">
+                    <div class="card border shadow-sm rounded-4 p-4 bg-white h-100">
+                        <h5 class="fw-bold text-navy mb-3">2. Category-Wise Event Distribution</h5>
+                        <div id="category-report-container">
+                            <div class="text-center py-4 text-muted">Loading categories...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Participation -->
+                <div class="col-lg-6">
+                    <div class="card border shadow-sm rounded-4 p-4 bg-white h-100">
+                        <h5 class="fw-bold text-navy mb-3">3. Department-Wise Student Registrations</h5>
+                        <div id="dept-report-container">
+                            <div class="text-center py-4 text-muted">Loading department metrics...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Global Footer -->
+    <div id="pbr-footer-placeholder" class="d-print-none"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/chatbot.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("print-date").innerText = new Date().toLocaleString("en-IN", {
+                dateStyle: "full",
+                timeStyle: "short"
+            });
+            loadAnalytics();
+        });
+
+        async function loadAnalytics() {
+            try {
+                const res = await API.get("/reports/analytics");
+
+                // 1. Event Performance
+                const events = res.eventPerformance || [];
+                const tbody = document.getElementById("report-events-tbody");
+
+                if (events.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No event data available.</td></tr>`;
+                } else {
+                    tbody.innerHTML = events.map(e => {
+                        const fillRate = Math.min(100, e.fill_rate_percent || 0);
+                        return `
+                            <tr>
+                                <td class="fw-bold text-navy">${escapeHtml(e.event_name)}</td>
+                                <td><span class="badge bg-secondary-subtle text-secondary">${e.category}</span></td>
+                                <td><small>${API.formatDate(e.event_date)}</small></td>
+                                <td>${e.max_participants} seats</td>
+                                <td><strong class="text-primary">${e.registered_count}</strong></td>
+                                <td style="width: 180px;">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height: 8px;">
+                                            <div class="progress-bar ${fillRate > 80 ? 'bg-danger' : 'bg-success'}" style="width: ${fillRate}%"></div>
+                                        </div>
+                                        <small class="fw-bold">${fillRate}%</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">${e.avg_rating > 0 ? e.avg_rating + ' ★' : 'No ratings'}</span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join("");
+                }
+
+                // 2. Category Breakdown
+                const categories = res.categoryBreakdown || [];
+                const catContainer = document.getElementById("category-report-container");
+                if (categories.length === 0) {
+                    catContainer.innerHTML = `<p class="text-muted small">No category data.</p>`;
+                } else {
+                    catContainer.innerHTML = categories.map(c => `
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small fw-bold mb-1">
+                                <span>${c.category} (${c.total_events} events)</span>
+                                <span>${c.total_registrations} registrations</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-primary" style="width: ${Math.min(100, (c.total_registrations / 50) * 100)}%"></div>
+                            </div>
+                        </div>
+                    `).join("");
+                }
+
+                // 3. Department Participation
+                const depts = res.deptParticipation || [];
+                const deptContainer = document.getElementById("dept-report-container");
+                if (depts.length === 0) {
+                    deptContainer.innerHTML = `<p class="text-muted small">No department data.</p>`;
+                } else {
+                    deptContainer.innerHTML = depts.map(d => `
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small fw-bold mb-1">
+                                <span>${escapeHtml(d.department)} (${d.total_students} students)</span>
+                                <span class="text-success">${d.total_registrations} entries</span>
+                            </div>
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-success" style="width: ${Math.min(100, (d.total_registrations / 30) * 100)}%"></div>
+                            </div>
+                        </div>
+                    `).join("");
+                }
+
+            } catch (err) {
+                console.error("Analytics load error:", err);
+                API.showToast("Failed to load analytics: " + err.message, "error");
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>

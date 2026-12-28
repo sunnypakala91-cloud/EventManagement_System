@@ -299,4 +299,6 @@ During your evaluation or project viva, you can demonstrate the following flows:
 
 *© 2026 PBR Visvodaya Institute of Technology & Science (PBR VITS). All rights reserved.*
 #   E v e n t M a n a g e m e n t _ S y s t e m  
+ #   E v e n t M a n a g e m e n t _ S y s t e m  
+ #   E v e n t M a n a g e m e n t _ S y s t e m  
  

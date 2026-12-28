@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Events - PBR VITS Event Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <div id="pbr-nav-placeholder"></div>
+
+    <!-- Page Header Banner -->
+    <section class="bg-navy py-5">
+        <div class="container text-center text-md-start">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <span class="badge bg-gold text-dark fw-bold text-uppercase px-3 py-2 mb-2">Campus Calendar</span>
+                    <h1 class="text-white fw-bold mb-2">Explore PBR VITS Events</h1>
+                    <p class="text-white-50 mb-0">Browse all technical, cultural, athletic, and academic events across departments.</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <span class="text-white-50 small">Showing events for: <strong>Academic Year 2026-27</strong></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters & Search Toolbar -->
+    <section class="py-4 bg-white border-bottom shadow-sm">
+        <div class="container">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg-4 col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="filter-search" class="form-control border-start-0" placeholder="Search event, venue, organizer...">
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-3 col-6">
+                    <select id="filter-category" class="form-select">
+                        <option value="all">All Categories</option>
+                        <option value="Technical">Technical</option>
+                        <option value="Cultural">Cultural</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Workshop">Workshop</option>
+                        <option value="Seminar">Seminar</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-3 col-6">
+                    <select id="filter-date" class="form-select">
+                        <option value="">All Dates</option>
+                        <option value="upcoming" selected>Upcoming Events</option>
+                        <option value="today">Today</option>
+                        <option value="past">Past Events</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-6 col-6">
+                    <select id="filter-status" class="form-select">
+                        <option value="all">All Statuses</option>
+                        <option value="Upcoming">Upcoming</option>
+                        <option value="Ongoing">Ongoing</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-lg-2 col-md-6 col-6 text-end">
+                    <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events Grid -->
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0 text-dark" id="events-count-heading">Loading events...</h5>
+                <div class="d-flex align-items-center gap-2">
+                    <label class="small text-muted mb-0 d-none d-sm-inline">Sort by:</label>
+                    <select id="filter-sort" class="form-select form-select-sm" style="width: auto;">
+                        <option value="date">Event Date (Earliest)</option>
+                        <option value="deadline">Registration Deadline</option>
+                        <option value="seats">Available Seats</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-4" id="events-grid">
+                <!-- Dynamic Event Cards will be loaded here -->
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading events...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Global Footer -->
+    <div id="pbr-footer-placeholder"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/chatbot.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Check query param for category
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialCategory = urlParams.get("category");
+            if (initialCategory) {
+                document.getElementById("filter-category").value = initialCategory;
+            }
+
+            loadEvents();
+
+            // Setup filter listeners
+            document.getElementById("filter-search").addEventListener("input", debounce(loadEvents, 300));
+            document.getElementById("filter-category").addEventListener("change", loadEvents);
+            document.getElementById("filter-date").addEventListener("change", loadEvents);
+            document.getElementById("filter-status").addEventListener("change", loadEvents);
+            document.getElementById("filter-sort").addEventListener("change", loadEvents);
+        });
+
+        function debounce(func, delay) {
+            let timer;
+            return function(...args) {
+                clearTimeout(timer);
+                timer = setTimeout(() => func.apply(this, args), delay);
+            };
+        }
+
+        function resetFilters() {
+            document.getElementById("filter-search").value = "";
+            document.getElementById("filter-category").value = "all";
+            document.getElementById("filter-date").value = "";
+            document.getElementById("filter-status").value = "all";
+            document.getElementById("filter-sort").value = "date";
+            loadEvents();
+        }
+
+        async function loadEvents() {
+            const grid = document.getElementById("events-grid");
+            const heading = document.getElementById("events-count-heading");
+
+            const search = document.getElementById("filter-search").value.trim();
+            const category = document.getElementById("filter-category").value;
+            const dateFilter = document.getElementById("filter-date").value;
+            const status = document.getElementById("filter-status").value;
+            const sort = document.getElementById("filter-sort").value;
+
+            let query = `?sort=${sort}`;
+            if (search) query += `&search=${encodeURIComponent(search)}`;
+            if (category && category !== "all") query += `&category=${category}`;
+            if (dateFilter) query += `&dateFilter=${dateFilter}`;
+            if (status && status !== "all") query += `&status=${status}`;
+
+            try {
+                const data = await API.get(`/events${query}`);
+                const events = data.events || [];
+
+                heading.innerText = `Showing ${events.length} Event${events.length === 1 ? "" : "s"}`;
+
+                if (events.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <div class="p-5 bg-white rounded-4 border shadow-sm max-w-md mx-auto">
+                                <i class="bi bi-calendar-x fs-1 text-muted d-block mb-3"></i>
+                                <h4 class="text-secondary fw-bold">No Events Found</h4>
+                                <p class="text-muted">Try changing your search keywords or clear filters to see more events.</p>
+                                <button class="btn btn-pbr-primary" onclick="resetFilters()">Reset All Filters</button>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = events.map(e => {
+                    const isUpcoming = e.status === "Upcoming";
+                    const isFull = e.available_seats <= 0;
+                    const isDeadlinePassed = new Date().toISOString().split("T")[0] > e.registration_deadline;
+
+                    let actionBtn = "";
+                    if (e.is_registered) {
+                        actionBtn = `<span class="badge bg-success-subtle text-success border border-success p-2 d-flex align-items-center justify-content-center gap-1 flex-grow-1"><i class="bi bi-check-circle-fill"></i> Registered</span>`;
+                    } else if (e.status === "Cancelled") {
+                        actionBtn = `<button class="btn btn-secondary flex-grow-1" disabled>Cancelled</button>`;
+                    } else if (e.status === "Completed") {
+                        actionBtn = `<button class="btn btn-light border flex-grow-1" disabled>Completed</button>`;
+                    } else if (isDeadlinePassed) {
+                        actionBtn = `<button class="btn btn-secondary flex-grow-1" disabled>Deadline Passed</button>`;
+                    } else if (isFull) {
+                        actionBtn = `<button class="btn btn-secondary flex-grow-1" disabled>Full Capacity</button>`;
+                    } else {
+                        actionBtn = `<button class="btn btn-pbr-accent flex-grow-1" onclick="quickRegister(${e.event_id}, '${escapeHtml(e.event_name)}')">
+                            <i class="bi bi-pencil-square me-1"></i> Register
+                        </button>`;
+                    }
+
+                    return `
+                        <div class="col-lg-4 col-md-6">
+                            <div class="event-card">
+                                <div class="event-img-wrap">
+                                    <img src="${e.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800'}" alt="${escapeHtml(e.event_name)}">
+                                    <span class="event-badge-cat">${e.category}</span>
+                                    <span class="event-badge-status badge-${e.status.toLowerCase()}">${e.status}</span>
+                                </div>
+                                <div class="event-body">
+                                    <h3 class="event-title">${escapeHtml(e.event_name)}</h3>
+                                    <p class="text-secondary small mb-3 text-truncate-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                        ${escapeHtml(e.description)}
+                                    </p>
+                                    <div class="event-meta">
+                                        <div class="event-meta-item">
+                                            <i class="bi bi-calendar3"></i>
+                                            <span><strong>Date:</strong> ${API.formatDate(e.event_date)} (${API.formatTime(e.event_time)})</span>
+                                        </div>
+                                        <div class="event-meta-item">
+                                            <i class="bi bi-geo-alt"></i>
+                                            <span class="text-truncate"><strong>Venue:</strong> ${escapeHtml(e.venue)}</span>
+                                        </div>
+                                        <div class="event-meta-item">
+                                            <i class="bi bi-person-badge"></i>
+                                            <span class="text-truncate"><strong>Organizer:</strong> ${escapeHtml(e.organizer)}</span>
+                                        </div>
+                                        <div class="event-meta-item text-danger small">
+                                            <i class="bi bi-hourglass-split"></i>
+                                            <span><strong>Reg. Deadline:</strong> ${API.formatDate(e.registration_deadline)}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="seat-progress-wrap">
+                                        <div class="seat-label-wrap">
+                                            <span>Available Seats:</span>
+                                            <span class="fw-bold ${e.available_seats <= 10 ? 'text-danger' : 'text-success'}">
+                                                ${e.available_seats} / ${e.max_participants}
+                                            </span>
+                                        </div>
+                                        <div class="progress">
+                                            <div class="progress-bar ${e.available_seats <= 10 ? 'bg-danger' : 'bg-success'}" 
+                                                 style="width: ${(e.registered_count / e.max_participants) * 100}%"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="event-footer mt-auto pt-2">
+                                        <a href="event-details.html?id=${e.event_id}" class="btn btn-pbr-primary flex-grow-1">
+                                            Details
+                                        </a>
+                                        ${actionBtn}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            } catch (err) {
+                grid.innerHTML = `<div class="col-12 alert alert-danger">Error: ${err.message}</div>`;
+            }
+        }
+
+        async function quickRegister(eventId, eventName) {
+            if (!API.isLoggedIn()) {
+                API.showToast("Please log in to register for college events.", "warning");
+                setTimeout(() => {
+                    window.location.href = `login.html?redirect=${encodeURIComponent(window.location.href)}`;
+                }, 1200);
+                return;
+            }
+
+            if (API.isAdmin()) {
+                API.showToast("Admins cannot register as student participants.", "info");
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to register for "${eventName}"?`)) {
+                return;
+            }
+
+            try {
+                const res = await API.post(`/registrations/${eventId}`);
+                API.showToast(res.message, "success");
+                loadEvents();
+            } catch (err) {
+                API.showToast(err.message, "error");
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>

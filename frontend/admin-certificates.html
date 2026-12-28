@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Certificates - PBR VITS Admin Portal</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+
+    <!-- Global API & Route Guard -->
+    <script src="js/api.js"></script>
+    <script src="js/auth-guard.js"></script>
+
+    <!-- Header Navigation -->
+    <div id="pbr-nav-placeholder"></div>
+
+    <div class="dashboard-layout">
+        <!-- Admin Sidebar Navigation -->
+        <aside class="sidebar d-print-none">
+            <div class="sidebar-header">
+                <div class="brand-badge mb-1">ADMINISTRATOR</div>
+                <h6 class="text-white mb-0 fw-bold">PBR VITS Management</h6>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="admin-dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li><a href="admin-events.html"><i class="bi bi-calendar-event"></i> Manage Events</a></li>
+                <li><a href="admin-registrations.html"><i class="bi bi-person-check"></i> Registrations</a></li>
+                <li><a href="admin-students.html"><i class="bi bi-people"></i> Students Directory</a></li>
+                <li><a href="admin-certificates.html" class="active"><i class="bi bi-patch-check"></i> Digital Certificates</a></li>
+                <li><a href="admin-announcements.html"><i class="bi bi-megaphone"></i> Announcements</a></li>
+                <li><a href="admin-feedback.html"><i class="bi bi-star"></i> Feedback Reviews</a></li>
+                <li><a href="admin-reports.html"><i class="bi bi-bar-chart"></i> Reports & Analytics</a></li>
+                <li class="mt-4"><a href="javascript:void(0)" onclick="logoutUser()" class="text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h3 class="fw-bold text-navy mb-1">Digital Certificates</h3>
+                    <p class="text-muted small mb-0">Issue, preview, download, and revoke participation certificates for registered students.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-pbr-outline" onclick="loadStats()">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Refresh Stats
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="row g-3 mb-4">
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-patch-check-fill"></i></div>
+                        <div><div class="stat-val" id="stat-total">0</div><div class="stat-label">Total</div></div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle-fill"></i></div>
+                        <div><div class="stat-val" id="stat-issued">0</div><div class="stat-label">Issued</div></div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-x-octagon-fill"></i></div>
+                        <div><div class="stat-val" id="stat-revoked">0</div><div class="stat-label">Revoked</div></div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-calendar-day"></i></div>
+                        <div><div class="stat-val" id="stat-today">0</div><div class="stat-label">Issued Today</div></div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-calendar-event-fill"></i></div>
+                        <div><div class="stat-val" id="stat-events">0</div><div class="stat-label">Events Covered</div></div>
+                    </div>
+                </div>
+                <div class="col-xl-2 col-md-4 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-people-fill"></i></div>
+                        <div><div class="stat-val" id="stat-students">0</div><div class="stat-label">Students Covered</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-3" id="certTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold" id="issue-tab-btn" data-bs-toggle="tab" data-bs-target="#issue-tab" type="button" role="tab">
+                        <i class="bi bi-plus-circle me-1"></i> Issue Certificates
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="issued-tab-btn" data-bs-toggle="tab" data-bs-target="#issued-tab" type="button" role="tab" onclick="loadIssuedCertificates()">
+                        <i class="bi bi-collection me-1"></i> Issued Certificates
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- ============ ISSUE TAB ============ -->
+                <div class="tab-pane fade show active" id="issue-tab" role="tabpanel">
+                    <div class="card border shadow-sm rounded-4 p-3 bg-white mb-4">
+                        <label class="form-label fw-bold text-navy mb-2"><i class="bi bi-calendar-event me-1"></i>Select an Event</label>
+                        <select id="issue-event-select" class="form-select" onchange="onEventChange()">
+                            <option value="">-- Choose an event to view eligible students --</option>
+                        </select>
+                        <div class="alert alert-info mt-3 mb-0 small" id="eligibility-note" style="display:none;">
+                            <i class="bi bi-info-circle-fill me-1"></i>
+                            <strong>Eligibility basis: Event Registration.</strong>
+                            Students listed below hold a non-cancelled registration (<em>Confirmed</em> or <em>Attended</em>) for this event.
+                            Cancelled registrations are excluded. Attendance itself is not separately verified.
+                        </div>
+                    </div>
+
+                    <div class="custom-table-card" id="eligible-card" style="display:none;">
+                        <div class="card-header flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <h5 class="fw-bold mb-0 text-navy" id="eligible-event-title">Eligible Students</h5>
+                                <span class="badge bg-primary rounded-pill" id="eligible-count-badge">0</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <div class="input-group input-group-sm" style="width: 230px;">
+                                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                                    <input type="text" id="eligible-search" class="form-control" placeholder="Search student...">
+                                </div>
+                                <button class="btn btn-sm btn-pbr-accent" id="bulk-issue-btn" onclick="issueSelected()" disabled>
+                                    <i class="bi bi-patch-check me-1"></i> Issue Selected (<span id="selected-count">0</span>)
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width:40px;">
+                                            <input type="checkbox" class="form-check-input" id="select-all" onchange="toggleSelectAll(this)">
+                                        </th>
+                                        <th>Student</th>
+                                        <th>Department &amp; Year</th>
+                                        <th>Registration</th>
+                                        <th>Certificate</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="eligible-tbody">
+                                    <tr><td colspan="6" class="text-center py-4 text-muted">Select an event to load students.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ ISSUED TAB ============ -->
+                <div class="tab-pane fade" id="issued-tab" role="tabpanel">
+                    <div class="card border shadow-sm rounded-4 mb-4 p-3 bg-white">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                                    <input type="text" id="issued-search" class="form-control" placeholder="Search student, event, certificate no...">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <select id="issued-event-filter" class="form-select">
+                                    <option value="all">All Events</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <select id="issued-status-filter" class="form-select">
+                                    <option value="all">All Statuses</option>
+                                    <option value="issued">Issued</option>
+                                    <option value="revoked">Revoked</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <input type="date" id="issued-date-from" class="form-control" title="From date">
+                            </div>
+                            <div class="col-md-2">
+                                <input type="date" id="issued-date-to" class="form-control" title="To date">
+                            </div>
+                            <div class="col-12 text-end">
+                                <button class="btn btn-pbr-primary btn-sm me-1" onclick="loadIssuedCertificates()">
+                                    <i class="bi bi-funnel me-1"></i> Apply Filters
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm" onclick="resetIssuedFilters()">
+                                    <i class="bi bi-x-circle me-1"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="custom-table-card">
+                        <div class="card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <h5 class="fw-bold mb-0 text-navy">Certificate Records</h5>
+                                <span class="badge bg-primary rounded-pill" id="issued-count-badge">0</span>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-custom table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Student</th>
+                                        <th>Event</th>
+                                        <th>Certificate No.</th>
+                                        <th>Issued On</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="issued-tbody">
+                                    <tr><td colspan="7" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading certificates...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Preview Modal -->
+    <div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-navy text-white py-3 px-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="brand-badge">PBR VITS</span>
+                        <h5 class="modal-title fw-bold mb-0">Certificate Preview</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0 bg-secondary bg-opacity-10">
+                    <iframe id="preview-frame" title="Certificate Preview" style="width:100%; height:70vh; border:0;"></iframe>
+                </div>
+                <div class="modal-footer bg-light px-4 py-3 justify-content-between">
+                    <span class="small text-muted" id="preview-caption"><i class="bi bi-eye me-1"></i>Preview only — no certificate is issued until you confirm.</span>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revoke Modal -->
+    <div class="modal fade" id="revokeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-danger text-white py-3 px-4">
+                    <h5 class="modal-title fw-bold mb-0"><i class="bi bi-x-octagon me-1"></i> Revoke Certificate</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="small text-muted mb-2">Revoking marks the certificate invalid and records an audit entry. This action is reversible only by issuing a new event certificate.</p>
+                    <div class="alert alert-warning small py-2" id="revoke-cert-info"></div>
+                    <label class="form-label fw-bold small">Reason for revocation <span class="text-danger">*</span></label>
+                    <textarea id="revoke-reason" class="form-control" rows="3" placeholder="e.g. Issued in error / duplicate registration / disciplinary action"></textarea>
+                </div>
+                <div class="modal-footer bg-light px-4 py-3">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="confirm-revoke-btn" onclick="confirmRevoke()">
+                        <i class="bi bi-x-octagon me-1"></i> Confirm Revocation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Footer -->
+    <div id="pbr-footer-placeholder" class="d-print-none"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/chatbot.js"></script>
+
+    <script>
+        let currentEvent = null;
+        let eligibleStudents = [];
+        let selectedIds = new Set();
+        let previewObjectUrl = null;
+        let revokeTargetId = null;
+        let revokeTargetLabel = "";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadStats();
+            loadEvents();
+            document.getElementById("eligible-search").addEventListener("input", debounce(renderEligible, 250));
+            document.getElementById("issued-search").addEventListener("input", debounce(loadIssuedCertificates, 350));
+
+            document.getElementById("previewModal").addEventListener("hidden.bs.modal", () => {
+                if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = null; }
+                document.getElementById("preview-frame").src = "about:blank";
+            });
+        });
+
+        function debounce(fn, delay) {
+            let t;
+            return function (...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), delay); };
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        // ---------------- Stats ----------------
+        async function loadStats() {
+            try {
+                const res = await API.get("/certificates/admin/stats");
+                const s = res.stats || {};
+                document.getElementById("stat-total").innerText = s.total || 0;
+                document.getElementById("stat-issued").innerText = s.issued || 0;
+                document.getElementById("stat-revoked").innerText = s.revoked || 0;
+                document.getElementById("stat-today").innerText = s.issuedToday || 0;
+                document.getElementById("stat-events").innerText = s.eventsCovered || 0;
+                document.getElementById("stat-students").innerText = s.studentsCovered || 0;
+            } catch (err) {
+                API.showToast("Failed to load statistics: " + err.message, "error");
+            }
+        }
+
+        // ---------------- Events ----------------
+        async function loadEvents() {
+            try {
+                const res = await API.get("/certificates/admin/events");
+                const events = res.events || [];
+                const issueSelect = document.getElementById("issue-event-select");
+                const filterSelect = document.getElementById("issued-event-filter");
+
+                events.forEach(e => {
+                    const label = `${e.event_name} — ${e.eligible_count} eligible / ${e.issued_count} issued`;
+                    const opt = document.createElement("option");
+                    opt.value = e.event_id;
+                    opt.textContent = label;
+                    issueSelect.appendChild(opt);
+
+                    const opt2 = document.createElement("option");
+                    opt2.value = e.event_id;
+                    opt2.textContent = e.event_name;
+                    filterSelect.appendChild(opt2);
+                });
+            } catch (err) {
+                API.showToast("Failed to load events: " + err.message, "error");
+            }
+        }
+
+        async function onEventChange() {
+            const eventId = document.getElementById("issue-event-select").value;
+            selectedIds.clear();
+            updateSelectionUi();
+            document.getElementById("eligible-search").value = "";
+            document.getElementById("select-all").checked = false;
+
+            if (!eventId) {
+                currentEvent = null;
+                document.getElementById("eligible-card").style.display = "none";
+                document.getElementById("eligibility-note").style.display = "none";
+                return;
+            }
+
+            document.getElementById("eligible-card").style.display = "block";
+            document.getElementById("eligibility-note").style.display = "block";
+            document.getElementById("eligible-tbody").innerHTML =
+                `<tr><td colspan="6" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading eligible students...</td></tr>`;
+
+            try {
+                const res = await API.get(`/certificates/admin/events/${eventId}/students`);
+                currentEvent = res.event;
+                eligibleStudents = res.students || [];
+                document.getElementById("eligible-event-title").innerText = currentEvent.event_name;
+                renderEligible();
+            } catch (err) {
+                document.getElementById("eligible-tbody").innerHTML =
+                    `<tr><td colspan="6" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        function renderEligible() {
+            const search = document.getElementById("eligible-search").value.toLowerCase();
+            const tbody = document.getElementById("eligible-tbody");
+
+            const filtered = eligibleStudents.filter(s =>
+                !search ||
+                s.student_name.toLowerCase().includes(search) ||
+                s.email.toLowerCase().includes(search) ||
+                (s.department || "").toLowerCase().includes(search)
+            );
+
+            document.getElementById("eligible-count-badge").innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No eligible students found for this event.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => {
+                const already = s.has_certificate;
+                const statusBadge = already
+                    ? (s.certificate_status === "revoked"
+                        ? `<span class="badge bg-danger-subtle text-danger border border-danger">Revoked</span>`
+                        : `<span class="badge bg-success-subtle text-success border border-success">Issued</span>`)
+                    : `<span class="badge bg-light text-muted border">Not issued</span>`;
+
+                return `
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="form-check-input eligible-check" value="${s.student_id}"
+                                ${selectedIds.has(s.student_id) ? "checked" : ""}
+                                onchange="toggleSelected(${s.student_id}, this.checked)">
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">${escapeHtml(s.student_name)}</div>
+                            <div class="small text-muted">${escapeHtml(s.email)}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">${escapeHtml(s.department)}</span>
+                            <div class="smaller text-muted mt-1">${escapeHtml(s.year)}</div>
+                        </td>
+                        <td><span class="badge bg-secondary-subtle text-secondary">${escapeHtml(s.registration_status)}</span></td>
+                        <td>${statusBadge}${already && s.certificate_number ? `<div class="smaller text-muted mt-1"><code>${escapeHtml(s.certificate_number)}</code></div>` : ""}</td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary" onclick="previewCert(${s.student_id})" title="Preview certificate">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                ${already ? `
+                                    <button class="btn btn-outline-primary" onclick="downloadCert(${s.certificate_id})" title="Download PDF">
+                                        <i class="bi bi-download"></i>
+                                    </button>
+                                ` : `
+                                    <button class="btn btn-outline-success" onclick="issueOne(${s.student_id})" title="Issue certificate">
+                                        <i class="bi bi-patch-check"></i> Issue
+                                    </button>
+                                `}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function toggleSelected(id, checked) {
+            if (checked) selectedIds.add(id); else selectedIds.delete(id);
+            updateSelectionUi();
+        }
+
+        function toggleSelectAll(box) {
+            const visible = eligibleStudents.filter(s => !s.has_certificate);
+            if (box.checked) {
+                visible.forEach(s => selectedIds.add(s.student_id));
+            } else {
+                selectedIds.clear();
+            }
+            renderEligible();
+            updateSelectionUi();
+        }
+
+        function updateSelectionUi() {
+            document.getElementById("selected-count").innerText = selectedIds.size;
+            document.getElementById("bulk-issue-btn").disabled = selectedIds.size === 0;
+        }
+
+        // ---------------- Issue ----------------
+        async function issueOne(studentId) {
+            if (!currentEvent) return;
+            if (!confirm(`Issue a participation certificate to this student for "${currentEvent.event_name}"?`)) return;
+
+            try {
+                const res = await API.post("/certificates/admin/issue", { studentId, eventId: currentEvent.event_id });
+                API.showToast(res.message, "success");
+                await refreshAfterIssuance();
+            } catch (err) {
+                API.showToast(err.message, "error");
+            }
+        }
+
+        async function issueSelected() {
+            if (!currentEvent || selectedIds.size === 0) return;
+            if (!confirm(`Issue certificates to ${selectedIds.size} selected student(s) for "${currentEvent.event_name}"?`)) return;
+
+            const btn = document.getElementById("bulk-issue-btn");
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Issuing...`;
+
+            try {
+                const res = await API.post("/certificates/admin/issue-bulk", {
+                    eventId: currentEvent.event_id,
+                    studentIds: Array.from(selectedIds)
+                });
+                API.showToast(res.message, "success");
+                selectedIds.clear();
+                await refreshAfterIssuance();
+            } catch (err) {
+                API.showToast(err.message, "error");
+            } finally {
+                btn.innerHTML = `<i class="bi bi-patch-check me-1"></i> Issue Selected (<span id="selected-count">${selectedIds.size}</span>)`;
+                updateSelectionUi();
+            }
+        }
+
+        async function refreshAfterIssuance() {
+            document.getElementById("select-all").checked = false;
+            await onEventChange();
+            await loadStats();
+            await loadEventsRefresh();
+        }
+
+        async function loadEventsRefresh() {
+            const issueSelect = document.getElementById("issue-event-select");
+            const filterSelect = document.getElementById("issued-event-filter");
+            const keepIssue = issueSelect.value;
+            issueSelect.innerHTML = `<option value="">-- Choose an event to view eligible students --</option>`;
+            filterSelect.innerHTML = `<option value="all">All Events</option>`;
+            await loadEvents();
+            if (keepIssue) {
+                issueSelect.value = keepIssue;
+                if (currentEvent) {
+                    const opt = issueSelect.querySelector(`option[value="${keepIssue}"]`);
+                    if (opt) opt.textContent = `${currentEvent.event_name} — ${eligibleStudents.filter(s => !s.has_certificate).length} pending / ${eligibleStudents.filter(s => s.has_certificate).length} issued`;
+                }
+            }
+        }
+
+        // ---------------- Preview ----------------
+        async function previewCert(studentId) {
+            if (!currentEvent) return;
+            try {
+                const blob = await API.getBlob(`/certificates/admin/preview?studentId=${studentId}&eventId=${currentEvent.event_id}`);
+                if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = URL.createObjectURL(blob);
+                document.getElementById("preview-frame").src = previewObjectUrl;
+                new bootstrap.Modal(document.getElementById("previewModal")).show();
+            } catch (err) {
+                API.showToast(err.message, "error");
+            }
+        }
+
+        // ---------------- Issued list ----------------
+        async function loadIssuedCertificates() {
+            const tbody = document.getElementById("issued-tbody");
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div> Loading certificates...</td></tr>`;
+
+            const params = new URLSearchParams();
+            const search = document.getElementById("issued-search").value.trim();
+            const eventId = document.getElementById("issued-event-filter").value;
+            const status = document.getElementById("issued-status-filter").value;
+            const dateFrom = document.getElementById("issued-date-from").value;
+            const dateTo = document.getElementById("issued-date-to").value;
+            if (search) params.set("search", search);
+            if (eventId && eventId !== "all") params.set("eventId", eventId);
+            if (status && status !== "all") params.set("status", status);
+            if (dateFrom) params.set("dateFrom", dateFrom);
+            if (dateTo) params.set("dateTo", dateTo);
+
+            try {
+                const res = await API.get(`/certificates/admin?${params.toString()}`);
+                const certs = res.certificates || [];
+                document.getElementById("issued-count-badge").innerText = certs.length;
+
+                if (certs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No certificates match the current filters.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = certs.map((c, idx) => {
+                    const revoked = c.status === "revoked";
+                    const statusBadge = revoked
+                        ? `<span class="badge bg-danger-subtle text-danger border border-danger">Revoked</span>${c.revocation_reason ? `<div class="smaller text-muted mt-1">${escapeHtml(c.revocation_reason)}</div>` : ""}`
+                        : `<span class="badge bg-success-subtle text-success border border-success">Issued</span>`;
+
+                    return `
+                        <tr>
+                            <td><small class="text-muted">#${idx + 1}</small></td>
+                            <td>
+                                <div class="fw-bold text-dark">${escapeHtml(c.student_name)}</div>
+                                <div class="small text-muted">${escapeHtml(c.email)}</div>
+                                <div class="smaller text-muted">${escapeHtml(c.department)} · ${escapeHtml(c.year)}</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-navy">${escapeHtml(c.event_name)}</div>
+                                <span class="badge bg-secondary-subtle text-secondary smaller">${escapeHtml(c.category)}</span>
+                            </td>
+                            <td><code class="small">${escapeHtml(c.certificate_number)}</code></td>
+                            <td><div class="small text-muted">${API.formatDate(c.issued_at)}</div></td>
+                            <td>${statusBadge}</td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-secondary" onclick="previewIssued(${c.id})" title="Preview">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-primary" onclick="downloadCert(${c.id})" title="Download PDF">
+                                        <i class="bi bi-download"></i>
+                                    </button>
+                                    ${!revoked ? `
+                                        <button class="btn btn-outline-danger" onclick="openRevoke(${c.id}, '${escapeHtml(c.student_name)} — ${escapeHtml(c.certificate_number)}')" title="Revoke">
+                                            <i class="bi bi-x-octagon"></i>
+                                        </button>
+                                    ` : ""}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-4">${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        function resetIssuedFilters() {
+            document.getElementById("issued-search").value = "";
+            document.getElementById("issued-event-filter").value = "all";
+            document.getElementById("issued-status-filter").value = "all";
+            document.getElementById("issued-date-from").value = "";
+            document.getElementById("issued-date-to").value = "";
+            loadIssuedCertificates();
+        }
+
+        // ---------------- Download ----------------
+        async function previewIssued(certificateId) {
+            try {
+                const blob = await API.getBlob(`/certificates/${certificateId}/download`);
+                if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = URL.createObjectURL(blob);
+                document.getElementById("preview-frame").src = previewObjectUrl;
+                document.getElementById("preview-caption").innerHTML = `<i class="bi bi-file-earmark-pdf me-1"></i>Issued certificate preview.`;
+                new bootstrap.Modal(document.getElementById("previewModal")).show();
+            } catch (err) {
+                API.showToast(err.message, "error");
+            }
+        }
+
+        async function downloadCert(certificateId) {
+            try {
+                const blob = await API.getBlob(`/certificates/${certificateId}/download`);
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `PBRVITS-Certificate-${certificateId}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 3000);
+            } catch (err) {
+                API.showToast(err.message, "error");
+            }
+        }
+
+        // ---------------- Revoke ----------------
+        function openRevoke(certificateId, label) {
+            revokeTargetId = certificateId;
+            revokeTargetLabel = label;
+            document.getElementById("revoke-cert-info").innerHTML = `<i class="bi bi-patch-check me-1"></i><strong>${label}</strong>`;
+            document.getElementById("revoke-reason").value = "";
+            new bootstrap.Modal(document.getElementById("revokeModal")).show();
+        }
+
+        async function confirmRevoke() {
+            const reason = document.getElementById("revoke-reason").value.trim();
+            if (reason.length < 5) {
+                API.showToast("Please provide a reason of at least 5 characters.", "warning");
+                return;
+            }
+            if (!confirm(`Permanently revoke certificate for "${revokeTargetLabel}"?`)) return;
+
+            try {
+                const res = await API.patch(`/certificates/admin/${revokeTargetId}/revoke`, { reason });
+                API.showToast(res.message, "success");
+                bootstrap.Modal.getInstance(document.getElementById("revokeModal")).hide();
+                await loadIssuedCertificates();
+                await loadStats();
+            } catch (err) {
+                API.showToast(err.message, "error");
+            }
+        }
+    </script>
+</body>
+</html>

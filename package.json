@@ -1,0 +1,13 @@
+{
+  "name": "pbr-vits-college-event-management-system",
+  "version": "1.0.0",
+  "description": "PBR VITS College Event Management System - BTech Mini Project",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "seed": "node backend/seed.js"
+  },
+  "keywords": ["pbr-vits", "college-events", "event-management", "express", "mysql", "btech-project"],
+  "author": "PBR VITS",
+  "license": "ISC"
+}

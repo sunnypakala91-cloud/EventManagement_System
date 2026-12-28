@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details - PBR VITS Event Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <div id="pbr-nav-placeholder"></div>
+
+    <!-- Details Main Container -->
+    <div class="container py-5">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+                <li class="breadcrumb-item"><a href="events.html">Events</a></li>
+                <li class="breadcrumb-item active" aria-current="page" id="breadcrumb-title">Loading...</li>
+            </ol>
+        </nav>
+
+        <div id="event-details-loading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading event...</span>
+            </div>
+            <p class="text-muted mt-2">Loading event details...</p>
+        </div>
+
+        <div id="event-details-content" style="display: none;">
+            <div class="row g-5">
+                <!-- Left Details Column -->
+                <div class="col-lg-8">
+                    <div class="card border shadow-sm rounded-4 overflow-hidden mb-4">
+                        <img id="detail-image" src="" alt="Event Banner" class="w-100" style="max-height: 420px; object-fit: cover;">
+                        <div class="card-body p-4 p-md-5">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="badge bg-primary" id="detail-category">Technical</span>
+                                <span class="badge bg-secondary" id="detail-status">Upcoming</span>
+                            </div>
+                            <h1 class="fw-bold mb-4" id="detail-title">Event Title</h1>
+
+                            <h5 class="fw-bold text-navy mb-3">About This Event</h5>
+                            <div class="text-secondary mb-5 leading-relaxed" id="detail-description" style="white-space: pre-line;">
+                                Event description text...
+                            </div>
+
+                            <div class="p-4 bg-light rounded-3 border">
+                                <h6 class="fw-bold text-navy mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>Guidelines for Students</h6>
+                                <ul class="text-secondary small mb-0 ps-3">
+                                    <li>All participants must carry their official PBR VITS Student Identity Card.</li>
+                                    <li>Please report to the venue 15 minutes before the scheduled start time.</li>
+                                    <li>E-certificates will be provided to all registered participants who attend.</li>
+                                    <li>Registration can be cancelled anytime before the event starts through your My Events dashboard.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar Action Column -->
+                <div class="col-lg-4">
+                    <div class="card border shadow-sm rounded-4 sticky-top" style="top: 100px; z-index: 10;">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold text-navy mb-3">Event Schedule & Venue</h5>
+                            
+                            <div class="d-flex flex-column gap-3 mb-4">
+                                <div class="d-flex gap-3 align-items-start">
+                                    <div class="rounded-3 bg-primary bg-opacity-10 p-2 text-primary">
+                                        <i class="bi bi-calendar-check fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted small">Event Date & Time</div>
+                                        <div class="fw-bold" id="detail-datetime">October 15, 2026 at 9:30 AM</div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-3 align-items-start">
+                                    <div class="rounded-3 bg-danger bg-opacity-10 p-2 text-danger">
+                                        <i class="bi bi-geo-alt fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted small">Campus Venue</div>
+                                        <div class="fw-bold" id="detail-venue">Auditorium</div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-3 align-items-start">
+                                    <div class="rounded-3 bg-info bg-opacity-10 p-2 text-info">
+                                        <i class="bi bi-people fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted small">Organized By</div>
+                                        <div class="fw-bold" id="detail-organizer">Dept of CSE</div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-3 align-items-start">
+                                    <div class="rounded-3 bg-warning bg-opacity-10 p-2 text-warning">
+                                        <i class="bi bi-alarm fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted small">Registration Deadline</div>
+                                        <div class="fw-bold text-danger" id="detail-deadline">October 12, 2026</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <!-- Seat Capacity & Utilization -->
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between small fw-bold mb-1">
+                                    <span>Registration Seats</span>
+                                    <span id="detail-seats-text">0 / 0</span>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-success" id="detail-progress-bar" style="width: 0%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted mt-1">
+                                    <span id="detail-reg-count">0 registered</span>
+                                    <span id="detail-available-seats" class="fw-bold text-success">0 available</span>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Action Box -->
+                            <div id="detail-action-container">
+                                <!-- Filled dynamically based on auth & event state -->
+                            </div>
+
+                            <div class="mt-3 text-center">
+                                <a href="events.html" class="text-decoration-none small text-muted">
+                                    <i class="bi bi-arrow-left me-1"></i> Back to all events
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Footer -->
+    <div id="pbr-footer-placeholder"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/chatbot.js"></script>
+
+    <script>
+        let currentEvent = null;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const eventId = urlParams.get("id");
+
+            if (!eventId) {
+                window.location.href = "events.html";
+                return;
+            }
+
+            loadEventDetails(eventId);
+        });
+
+        async function loadEventDetails(eventId) {
+            try {
+                const res = await API.get(`/events/${eventId}`);
+                const event = res.event;
+                currentEvent = event;
+
+                document.title = `${event.event_name} - PBR VITS Event Management`;
+                document.getElementById("breadcrumb-title").innerText = event.event_name;
+                document.getElementById("detail-title").innerText = event.event_name;
+                document.getElementById("detail-image").src = event.image || "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800";
+                document.getElementById("detail-category").innerText = event.category;
+                document.getElementById("detail-status").innerText = event.status;
+                document.getElementById("detail-description").innerText = event.description;
+                document.getElementById("detail-datetime").innerText = `${API.formatDate(event.event_date)} at ${API.formatTime(event.event_time)}`;
+                document.getElementById("detail-venue").innerText = event.venue;
+                document.getElementById("detail-organizer").innerText = event.organizer;
+                document.getElementById("detail-deadline").innerText = API.formatDate(event.registration_deadline);
+
+                // Seat metrics
+                document.getElementById("detail-seats-text").innerText = `${event.available_seats} available / ${event.max_participants} total`;
+                document.getElementById("detail-reg-count").innerText = `${event.registered_count} registered`;
+                document.getElementById("detail-available-seats").innerText = `${event.available_seats} seats remaining`;
+
+                const percent = Math.min(100, Math.round((event.registered_count / event.max_participants) * 100));
+                const bar = document.getElementById("detail-progress-bar");
+                bar.style.width = `${percent}%`;
+                if (event.available_seats <= 10) {
+                    bar.className = "progress-bar bg-danger";
+                    document.getElementById("detail-available-seats").className = "fw-bold text-danger";
+                }
+
+                // Render Action Box
+                renderActionBox(event);
+
+                document.getElementById("event-details-loading").style.display = "none";
+                document.getElementById("event-details-content").style.display = "block";
+            } catch (err) {
+                document.getElementById("event-details-loading").innerHTML = `
+                    <div class="alert alert-danger max-w-md mx-auto">
+                        <h5>Event not found</h5>
+                        <p class="mb-0">${err.message}</p>
+                        <a href="events.html" class="btn btn-outline-danger mt-3">Back to Events</a>
+                    </div>
+                `;
+            }
+        }
+
+        function renderActionBox(event) {
+            const container = document.getElementById("detail-action-container");
+            const isUserLoggedIn = API.isLoggedIn();
+            const isAdmin = API.isAdmin();
+            const todayStr = new Date().toISOString().split("T")[0];
+            const isDeadlinePassed = todayStr > event.registration_deadline;
+            const isFull = event.available_seats <= 0;
+
+            if (isAdmin) {
+                container.innerHTML = `
+                    <div class="alert alert-info py-2 small mb-3">
+                        <i class="bi bi-shield-lock me-1"></i> Logged in as Administrator
+                    </div>
+                    <a href="admin-events.html" class="btn btn-pbr-primary w-100">
+                        <i class="bi bi-pencil me-1"></i> Manage This Event in Admin Portal
+                    </a>
+                `;
+                return;
+            }
+
+            if (event.is_registered) {
+                container.innerHTML = `
+                    <div class="alert alert-success py-3 text-center mb-3">
+                        <i class="bi bi-check-circle-fill text-success fs-3 d-block mb-1"></i>
+                        <strong>You are registered for this event!</strong>
+                        <div class="small text-muted mt-1">Check "My Events" to view or manage your ticket pass.</div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="my-events.html" class="btn btn-success">
+                            <i class="bi bi-ticket-perforated me-1"></i> View My Event Pass
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            if (event.status === "Cancelled") {
+                container.innerHTML = `
+                    <button class="btn btn-secondary w-100 py-2 fw-bold" disabled>
+                        <i class="bi bi-x-circle me-1"></i> Event Cancelled
+                    </button>
+                `;
+                return;
+            }
+
+            if (event.status === "Completed") {
+                container.innerHTML = `
+                    <button class="btn btn-light border w-100 py-2 fw-bold text-muted" disabled>
+                        <i class="bi bi-calendar-check me-1"></i> Event Completed
+                    </button>
+                `;
+                return;
+            }
+
+            if (isDeadlinePassed) {
+                container.innerHTML = `
+                    <button class="btn btn-danger w-100 py-2 fw-bold" disabled>
+                        <i class="bi bi-hourglass-bottom me-1"></i> Registration Deadline Passed
+                    </button>
+                `;
+                return;
+            }
+
+            if (isFull) {
+                container.innerHTML = `
+                    <button class="btn btn-warning w-100 py-2 fw-bold text-dark" disabled>
+                        <i class="bi bi-people-fill me-1"></i> Event Full (Capacity Reached)
+                    </button>
+                `;
+                return;
+            }
+
+            if (!isUserLoggedIn) {
+                container.innerHTML = `
+                    <a href="login.html?redirect=${encodeURIComponent(window.location.href)}" class="btn btn-pbr-accent w-100 py-2 fw-bold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login to Register
+                    </a>
+                `;
+                return;
+            }
+
+            // Normal eligible student registration
+            container.innerHTML = `
+                <button class="btn btn-pbr-accent w-100 py-3 fw-bold fs-6 shadow-sm" onclick="executeRegistration(${event.event_id})">
+                    <i class="bi bi-check2-circle me-1"></i> Confirm Registration
+                </button>
+            `;
+        }
+
+        async function executeRegistration(eventId) {
+            try {
+                const res = await API.post(`/registrations/${eventId}`);
+                API.showToast(res.message, "success");
+                loadEventDetails(eventId);
+            } catch (err) {
+                API.showToast(err.message, "error");
+            }
+        }
+    </script>
+</body>
+</html>

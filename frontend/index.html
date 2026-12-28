@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PBR VITS College Event Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <div id="pbr-nav-placeholder"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container position-relative" style="z-index: 2;">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <div class="hero-pill">
+                        <i class="bi bi-mortarboard-fill"></i> PBR Visvodaya Institute of Technology & Science
+                    </div>
+                    <h1 class="hero-title">
+                        Welcome to <span class="text-gold">PBR VITS</span> Event Management System
+                    </h1>
+                    <p class="hero-subtitle">
+                        Discover, Register and Participate in College Events. Stay connected with the latest technical symposiums, coding contests, cultural fests, workshops, and sports tournaments.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="events.html" class="btn btn-pbr-accent btn-lg px-4">
+                            <i class="bi bi-compass me-2"></i>Explore Events
+                        </a>
+                        <a href="login.html" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Student Login
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-5 mt-5 mt-lg-0 text-center">
+                    <div class="p-3 bg-white bg-opacity-10 rounded-4 border border-white border-opacity-25 shadow-lg">
+                        <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800&auto=format&fit=crop&q=80" 
+                             alt="PBR VITS Campus Life" 
+                             class="img-fluid rounded-3 shadow">
+                        <div class="mt-3 text-start px-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-white mb-0 fw-bold">PBR VITS Campus Life</h6>
+                                    <small class="text-white-50">Empowering student excellence</small>
+                                </div>
+                                <span class="badge bg-gold text-dark fw-bold">Official Portal</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Metrics / Stats Bar -->
+    <section class="py-4 bg-white border-bottom shadow-sm">
+        <div class="container">
+            <div class="row g-4 text-center text-md-start">
+                <div class="col-md-3 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="stat-total-events">6+</div>
+                            <div class="stat-label">College Events</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="stat-total-students">100+</div>
+                            <div class="stat-label">Active Students</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+                        <div>
+                            <div class="stat-val" id="stat-total-reg">50+</div>
+                            <div class="stat-label">Registrations</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info bg-opacity-10 text-info">
+                            <i class="bi bi-grid-fill"></i>
+                        </div>
+                        <div>
+                            <div class="stat-val">6</div>
+                            <div class="stat-label">Event Categories</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Upcoming Events -->
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+                <div>
+                    <span class="badge bg-primary bg-opacity-10 text-primary fw-bold text-uppercase px-3 py-2 mb-2">Happening Soon</span>
+                    <h2 class="mb-0">Featured Upcoming Events at PBR VITS</h2>
+                </div>
+                <a href="events.html" class="btn btn-pbr-outline">
+                    View All Events <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-4" id="featured-events-container">
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading events...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Event Categories Section -->
+    <section class="py-5 bg-white border-top border-bottom">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="badge bg-gold text-dark fw-bold text-uppercase px-3 py-2 mb-2">Explore By Domain</span>
+                <h2>Event Categories</h2>
+                <p class="text-muted">Participate across technical, cultural, artistic, and athletic arenas</p>
+            </div>
+            <div class="row g-4 text-center">
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="events.html?category=Technical" class="card h-100 p-3 text-decoration-none border shadow-sm hover-elevate">
+                        <div class="rounded-circle bg-primary bg-opacity-10 p-3 mx-auto mb-2 text-primary" style="width: 60px; height: 60px; display: grid; place-items: center;">
+                            <i class="bi bi-cpu fs-3"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Technical</h6>
+                        <small class="text-muted">Symposiums & Coding</small>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="events.html?category=Cultural" class="card h-100 p-3 text-decoration-none border shadow-sm hover-elevate">
+                        <div class="rounded-circle bg-danger bg-opacity-10 p-3 mx-auto mb-2 text-danger" style="width: 60px; height: 60px; display: grid; place-items: center;">
+                            <i class="bi bi-music-note-beamed fs-3"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Cultural</h6>
+                        <small class="text-muted">Dance, Music, Drama</small>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="events.html?category=Sports" class="card h-100 p-3 text-decoration-none border shadow-sm hover-elevate">
+                        <div class="rounded-circle bg-warning bg-opacity-10 p-3 mx-auto mb-2 text-warning" style="width: 60px; height: 60px; display: grid; place-items: center;">
+                            <i class="bi bi-trophy fs-3"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Sports</h6>
+                        <small class="text-muted">Athletics & Matches</small>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="events.html?category=Workshop" class="card h-100 p-3 text-decoration-none border shadow-sm hover-elevate">
+                        <div class="rounded-circle bg-info bg-opacity-10 p-3 mx-auto mb-2 text-info" style="width: 60px; height: 60px; display: grid; place-items: center;">
+                            <i class="bi bi-tools fs-3"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Workshops</h6>
+                        <small class="text-muted">Hands-on Labs</small>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="events.html?category=Seminar" class="card h-100 p-3 text-decoration-none border shadow-sm hover-elevate">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3 mx-auto mb-2 text-success" style="width: 60px; height: 60px; display: grid; place-items: center;">
+                            <i class="bi bi-mic fs-3"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Seminars</h6>
+                        <small class="text-muted">Expert Lectures</small>
+                    </a>
+                </div>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a href="events.html?category=Other" class="card h-100 p-3 text-decoration-none border shadow-sm hover-elevate">
+                        <div class="rounded-circle bg-secondary bg-opacity-10 p-3 mx-auto mb-2 text-secondary" style="width: 60px; height: 60px; display: grid; place-items: center;">
+                            <i class="bi bi-collection fs-3"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">Other</h6>
+                        <small class="text-muted">Club Activities</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Latest Announcements & About PBR VITS -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-5">
+                <!-- Announcements Column -->
+                <div class="col-lg-6">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="mb-0">
+                            <i class="bi bi-megaphone-fill text-gold me-2"></i>Latest Announcements
+                        </h3>
+                        <a href="announcements.html" class="text-decoration-none fw-bold small text-primary">View All</a>
+                    </div>
+                    <div id="home-announcements-list">
+                        <div class="text-center py-4 text-muted">
+                            <div class="spinner-border spinner-border-sm text-primary"></div> Loading notices...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About PBR VITS Column -->
+                <div class="col-lg-6">
+                    <span class="badge bg-primary bg-opacity-10 text-primary fw-bold text-uppercase px-3 py-2 mb-2">Institution</span>
+                    <h3 class="mb-3">About PBR VITS</h3>
+                    <p class="text-secondary">
+                        <strong>PBR Visvodaya Institute of Technology & Science (PBR VITS)</strong>, established in Kavali, Andhra Pradesh, is a prestigious engineering institution known for academic excellence, state-of-the-art research laboratories, and vibrant campus life.
+                    </p>
+                    <p class="text-secondary">
+                        The <strong>PBR VITS College Event Management System</strong> serves as the central hub connecting students, faculty coordinators, and event organizers. Students can effortlessly explore upcoming symposiums, register online with instant confirmation, track their participation, and share valuable feedback.
+                    </p>
+                    <div class="row g-3 mt-2">
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span class="fw-semibold small">Instant Registration</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span class="fw-semibold small">Seat Availability Tracker</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span class="fw-semibold small">Official Announcements</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                <span class="fw-semibold small">Participant Feedback</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Location Strip -->
+    <section class="py-5 bg-white border-top">
+        <div class="container">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h4 class="fw-bold mb-2">Have questions about college events or need coordination support?</h4>
+                    <p class="text-muted mb-0">Reach out to the PBR VITS Event Coordination Cell or your department faculty representatives.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="contact.html" class="btn btn-pbr-primary btn-lg px-4">
+                        <i class="bi bi-envelope me-2"></i>Contact Event Committee
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Global Footer -->
+    <div id="pbr-footer-placeholder"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/chatbot.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            loadFeaturedEvents();
+            loadAnnouncements();
+        });
+
+        async function loadFeaturedEvents() {
+            const container = document.getElementById("featured-events-container");
+            try {
+                const data = await API.get("/events?status=Upcoming");
+                const events = (data.events || []).slice(0, 3);
+
+                if (events.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="bi bi-calendar-x fs-1 text-muted d-block mb-3"></i>
+                            <h5 class="text-secondary">No upcoming events scheduled right now.</h5>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = events.map(e => `
+                    <div class="col-lg-4 col-md-6">
+                        <div class="event-card">
+                            <div class="event-img-wrap">
+                                <img src="${e.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800'}" alt="${e.event_name}">
+                                <span class="event-badge-cat">${e.category}</span>
+                                <span class="event-badge-status badge-upcoming">${e.status}</span>
+                            </div>
+                            <div class="event-body">
+                                <h3 class="event-title">${e.event_name}</h3>
+                                <div class="event-meta">
+                                    <div class="event-meta-item">
+                                        <i class="bi bi-calendar3"></i>
+                                        <span>${API.formatDate(e.event_date)} at ${API.formatTime(e.event_time)}</span>
+                                    </div>
+                                    <div class="event-meta-item">
+                                        <i class="bi bi-geo-alt"></i>
+                                        <span class="text-truncate">${e.venue}</span>
+                                    </div>
+                                    <div class="event-meta-item">
+                                        <i class="bi bi-person-badge"></i>
+                                        <span class="text-truncate">${e.organizer}</span>
+                                    </div>
+                                </div>
+                                <div class="seat-progress-wrap">
+                                    <div class="seat-label-wrap">
+                                        <span>Available Seats</span>
+                                        <span class="fw-bold ${e.available_seats <= 10 ? 'text-danger' : 'text-success'}">
+                                            ${e.available_seats} / ${e.max_participants}
+                                        </span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar ${e.available_seats <= 10 ? 'bg-danger' : 'bg-success'}" 
+                                             style="width: ${(e.registered_count / e.max_participants) * 100}%"></div>
+                                    </div>
+                                </div>
+                                <div class="event-footer">
+                                    <a href="event-details.html?id=${e.event_id}" class="btn btn-pbr-primary flex-grow-1">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join("");
+            } catch (err) {
+                container.innerHTML = `<div class="col-12 alert alert-danger">Error loading events: ${err.message}</div>`;
+            }
+        }
+
+        async function loadAnnouncements() {
+            const list = document.getElementById("home-announcements-list");
+            try {
+                const data = await API.get("/announcements");
+                const items = (data.announcements || []).slice(0, 3);
+
+                if (items.length === 0) {
+                    list.innerHTML = `<p class="text-muted">No announcements posted yet.</p>`;
+                    return;
+                }
+
+                list.innerHTML = items.map(a => `
+                    <div class="announcement-card">
+                        <div class="announcement-date mb-1">
+                            <i class="bi bi-clock-history text-gold"></i> ${a.formatted_date}
+                        </div>
+                        <h6 class="fw-bold text-dark mb-1">${a.title}</h6>
+                        <p class="text-secondary small mb-0">${a.description}</p>
+                    </div>
+                `).join("");
+            } catch (err) {
+                list.innerHTML = `<div class="alert alert-danger small">Failed to load announcements.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

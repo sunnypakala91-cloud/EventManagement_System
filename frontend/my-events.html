@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Events - PBR VITS College Event Management</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+
+    <!-- Global API & Route Guard -->
+    <script src="js/api.js"></script>
+    <script src="js/auth-guard.js"></script>
+
+    <!-- Header Navigation -->
+    <div id="pbr-nav-placeholder"></div>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-badge mb-1">STUDENT PORTAL</div>
+                <h6 class="text-white mb-0 fw-bold">PBR VITS</h6>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="student-dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li><a href="events.html"><i class="bi bi-compass"></i> All Events</a></li>
+                <li><a href="my-events.html" class="active"><i class="bi bi-calendar-check"></i> My Events</a></li>
+                <li><a href="my-certificates.html"><i class="bi bi-patch-check"></i> My Certificates</a></li>
+                <li><a href="submit-feedback.html"><i class="bi bi-star"></i> Submit Feedback</a></li>
+                <li><a href="announcements.html"><i class="bi bi-megaphone"></i> Announcements</a></li>
+                <li><a href="student-profile.html"><i class="bi bi-person-gear"></i> My Profile</a></li>
+                <li class="mt-4"><a href="javascript:void(0)" onclick="logoutUser()" class="text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div>
+                    <h3 class="fw-bold text-navy mb-1">My Registered Events</h3>
+                    <p class="text-muted small mb-0">View your registration status, download event entry passes, or cancel registrations.</p>
+                </div>
+                <a href="events.html" class="btn btn-pbr-accent">
+                    <i class="bi bi-plus-circle me-1"></i> Register New Event
+                </a>
+            </div>
+
+            <!-- Registrations Table Card -->
+            <div class="custom-table-card">
+                <div class="card-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="fw-bold mb-0 text-navy">Registration History</h5>
+                        <span class="badge bg-primary rounded-pill" id="reg-count-badge">0</span>
+                    </div>
+                    <div>
+                        <select id="filter-reg-status" class="form-select form-select-sm" onchange="renderRegistrations()">
+                            <option value="all">All Registrations</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Attended">Attended</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Event Details</th>
+                                <th>Schedule & Venue</th>
+                                <th>Registered On</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="my-events-tbody">
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                                    Loading your registrations...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Event Pass / Ticket Modal -->
+    <div class="modal fade" id="passModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="modal-header bg-navy text-white py-3 px-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="brand-badge">PBR VITS</span>
+                        <h5 class="modal-title fw-bold mb-0">Official Event Entry Pass</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4" id="pass-modal-body">
+                    <!-- Ticket Pass Details -->
+                </div>
+                <div class="modal-footer bg-light px-4 py-3 justify-content-between">
+                    <span class="small text-muted"><i class="bi bi-shield-check text-success me-1"></i>Verified Registration</span>
+                    <div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm me-2" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-pbr-primary btn-sm" onclick="window.print()">
+                            <i class="bi bi-printer me-1"></i> Print Pass
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Footer -->
+    <div id="pbr-footer-placeholder"></div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/chatbot.js"></script>
+
+    <script>
+        let allRegistrations = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadRegistrations();
+        });
+
+        async function loadRegistrations() {
+            try {
+                const res = await API.get("/registrations/my");
+                allRegistrations = res.registrations || [];
+                renderRegistrations();
+            } catch (err) {
+                document.getElementById("my-events-tbody").innerHTML = `
+                    <tr><td colspan="5" class="text-danger text-center py-4">${err.message}</td></tr>
+                `;
+            }
+        }
+
+        function renderRegistrations() {
+            const filter = document.getElementById("filter-reg-status").value;
+            const tbody = document.getElementById("my-events-tbody");
+            const badge = document.getElementById("reg-count-badge");
+
+            let filtered = allRegistrations;
+            if (filter !== "all") {
+                filtered = allRegistrations.filter(r => r.registration_status === filter);
+            }
+
+            badge.innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-calendar-x fs-1 d-block mb-2 text-secondary"></i>
+                            <h6 class="fw-bold text-dark">No registrations found</h6>
+                            <p class="small text-muted mb-3">You haven't registered for any events matching this filter.</p>
+                            <a href="events.html" class="btn btn-sm btn-pbr-accent">Explore College Events</a>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                let statusBadge = "";
+                if (r.registration_status === "Confirmed") {
+                    statusBadge = `<span class="badge bg-success-subtle text-success border border-success px-3 py-1">Confirmed</span>`;
+                } else if (r.registration_status === "Attended") {
+                    statusBadge = `<span class="badge bg-primary-subtle text-primary border border-primary px-3 py-1">Attended</span>`;
+                } else {
+                    statusBadge = `<span class="badge bg-danger-subtle text-danger border border-danger px-3 py-1">Cancelled</span>`;
+                }
+
+                const canCancel = r.registration_status === "Confirmed" && r.event_status !== "Completed";
+                const canFeedback = (r.registration_status === "Confirmed" || r.registration_status === "Attended");
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark fs-6">${escapeHtml(r.event_name)}</div>
+                            <span class="badge bg-secondary-subtle text-secondary small">${r.category}</span>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold text-dark"><i class="bi bi-calendar3 me-1 text-primary"></i>${API.formatDate(r.event_date)} at ${API.formatTime(r.event_time)}</div>
+                            <div class="small text-muted"><i class="bi bi-geo-alt me-1 text-danger"></i>${escapeHtml(r.venue)}</div>
+                        </td>
+                        <td>
+                            <div class="small text-muted">${API.formatDate(r.registration_date)}</div>
+                        </td>
+                        <td>
+                            ${statusBadge}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                                ${r.registration_status !== "Cancelled" ? `
+                                    <button class="btn btn-outline-primary" onclick="showPassModal(${r.registration_id})" title="View Entry Pass">
+                                        <i class="bi bi-ticket-perforated"></i> Pass
+                                    </button>
+                                ` : ''}
+
+                                ${canFeedback ? `
+                                    <a href="submit-feedback.html?eventId=${r.event_id}" class="btn btn-outline-warning text-dark" title="Submit Feedback">
+                                        <i class="bi bi-star"></i> Feedback
+                                    </a>
+                                ` : ''}
+
+                                ${canCancel ? `
+                                    <button class="btn btn-outline-danger" onclick="cancelReg(${r.registration_id}, '${escapeHtml(r.event_name)}')" title="Cancel Registration">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        async function cancelReg(regId, eventName) {
+            if (!confirm(`Are you sure you want to cancel your registration for "${eventName}"?`)) {
+                return;
+            }
+
+            try {
+                const res = await API.delete(`/registrations/${regId}/cancel`);
+                API.showToast(res.message, "success");
+                loadRegistrations();
+            } catch (err) {
+                API.showToast(err.message, "error");
+            }
+        }
+
+        function showPassModal(regId) {
+            const reg = allRegistrations.find(r => r.registration_id === regId);
+            if (!reg) return;
+
+            const user = API.getUser();
+            const modalBody = document.getElementById("pass-modal-body");
+
+            modalBody.innerHTML = `
+                <div class="p-3 border rounded-3 bg-light text-center mb-3">
+                    <div class="brand-badge mb-1">PBR VITS CAMPUS PASS</div>
+                    <h5 class="fw-bold text-navy mb-1">${escapeHtml(reg.event_name)}</h5>
+                    <span class="badge bg-primary">${reg.category}</span>
+                </div>
+
+                <div class="row g-3 small mb-3">
+                    <div class="col-6">
+                        <span class="text-muted d-block">Student Name:</span>
+                        <strong class="text-dark">${escapeHtml(user.name)}</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted d-block">Department & Year:</span>
+                        <strong class="text-dark">${escapeHtml(user.department)} (${escapeHtml(user.year)})</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted d-block">Event Date:</span>
+                        <strong class="text-dark">${API.formatDate(reg.event_date)}</strong>
+                    </div>
+                    <div class="col-6">
+                        <span class="text-muted d-block">Reporting Time:</span>
+                        <strong class="text-dark">${API.formatTime(reg.event_time)}</strong>
+                    </div>
+                    <div class="col-12">
+                        <span class="text-muted d-block">Venue:</span>
+                        <strong class="text-dark">${escapeHtml(reg.venue)}</strong>
+                    </div>
+                    <div class="col-12">
+                        <span class="text-muted d-block">Registration ID:</span>
+                        <code>#PBR-REG-${reg.registration_id.toString().padStart(5, '0')}</code>
+                    </div>
+                </div>
+
+                <div class="p-2 border rounded text-center bg-white">
+                    <div class="text-muted smaller mb-1">Entry Verification Code:</div>
+                    <div class="fw-bold tracking-widest text-primary fs-5" style="letter-spacing: 0.2em;">
+                        * VITS-${reg.registration_id}-${reg.event_id} *
+                    </div>
+                </div>
+            `;
+
+            const modal = new bootstrap.Modal(document.getElementById("passModal"));
+            modal.show();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+    </script>
+</body>
+</html>
